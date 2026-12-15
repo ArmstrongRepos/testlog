@@ -411,6 +411,10 @@
   const TRUSTED = /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/;
   window.addEventListener('message', async (ev) => {
     if (!TRUSTED.test(ev.origin) || !ev.data || typeof ev.data !== 'object') return;
+    // SECURITY: only frames inside this app (our own test log page) may talk to it, never another site or window.
+    let inside = false;
+    try { inside = ev.source && ev.source !== window && ev.source.top === window; } catch (e) { inside = false; }
+    if (!inside) return;
     if (ev.data.type === 'tl-name' && typeof ev.data.name === 'string' && ev.data.name) store.set('tester', ev.data.name.slice(0, 60));
     if (ev.data.type === 'tl-hello') {
       // iPhone forgets the test log page's own storage between launches: hand back what it asked the app to keep.
